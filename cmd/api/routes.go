@@ -7,10 +7,12 @@ import (
 )
 
 func (app *application) routes() http.Handler {
-
 	router := httprouter.New()
 
 	router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
+	router.HandlerFunc(http.MethodGet, "/v1/rulesets", app.listRulesetsHandler)
+	router.HandlerFunc(http.MethodGet, "/v1/rulesets/:ruleset/auctions", app.listAuctionHousesHandler)
+	router.HandlerFunc(http.MethodGet, "/v1/rulesets/:ruleset/auctions/:house", app.showAuctionHouseHandler)
 
 	return router
 }
