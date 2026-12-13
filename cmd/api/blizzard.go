@@ -62,3 +62,20 @@ func (app *application) showAuctionHouseHandler(w http.ResponseWriter, r *http.R
 	}
 	writeJSON(w, http.StatusOK, house)
 }
+
+func (app *application) showItemHandler(w http.ResponseWriter, r *http.Request) {
+	params := httprouter.ParamsFromContext(r.Context())
+	itemID, err := strconv.Atoi(params.ByName("id"))
+		if err != nil {
+		http.Error(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	item, err := app.blizzard.GetItem(r.Context(), itemID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, item)
+}

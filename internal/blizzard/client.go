@@ -33,8 +33,8 @@ func NewClient(clientID, clientSecret, region string) *Client {
 	}
 }
 
-func (c *Client) get(ctx context.Context, path string, out any) error {
-	url := fmt.Sprintf("https://%s.api.blizzard.com%s?namespace=dynamic-forever-%s&locale=en_GB", c.region, path, c.region)
+func (c *Client) get(ctx context.Context, kind, path string, out any) error {
+	url := fmt.Sprintf("https://%s.api.blizzard.com%s?namespace=%s-forever-%s&locale=en_GB", c.region, path, kind, c.region)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -55,7 +55,7 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 
 func (c *Client) GetRulesets(ctx context.Context) (*RulesetIndex, error) {
 	var idx RulesetIndex
-	err := c.get(ctx, "/data/wow/ruleset/index", &idx)
+	err := c.get(ctx, "dynamic", "/data/wow/ruleset/index", &idx)
 	return &idx, err
 }
 
@@ -79,7 +79,7 @@ type AuctionHouseIndex struct {
 
 func (c *Client) GetAuctionHouseIndex(ctx context.Context, ruelsetID int) (*AuctionHouseIndex, error) {
 	var idx AuctionHouseIndex
-	err := c.get(ctx, fmt.Sprintf("/data/wow/ruleset/%d/auctions/", ruelsetID), &idx)
+	err := c.get(ctx, "dynamic", fmt.Sprintf("/data/wow/ruleset/%d/auctions/", ruelsetID), &idx)
 	return &idx, err
 }
 
@@ -91,6 +91,26 @@ type AuctionHouse struct {
 
 func (c *Client) GetAuctionHouse(ctx context.Context, rulesetID, houseID int) (*AuctionHouse, error) {
 	var ah AuctionHouse
-	err := c.get(ctx, fmt.Sprintf("/data/wow/ruleset/%d/auctions/%d", rulesetID, houseID), &ah)
+	err := c.get(ctx, "dynamic", fmt.Sprintf("/data/wow/ruleset/%d/auctions/%d", rulesetID, houseID), &ah)
 	return &ah, err
+}
+
+type Item struct {
+	ID      int    `json:"id"`
+	Name    string `json:"name"`
+	Level   int    `json:"level"`
+	Quality struct {
+		Type string `json:"type"` // e.g. "EPIC"
+		Name string `json:"name"`
+	} `json:"quality"`
+	ItemClass struct {
+		Name string `json:"name"`
+	} `json:"item_class"`
+	SellPrice int64 `json:"sell_price"` // vendor price in copper
+}
+
+func (c *Client) GetItem(ctx context.Context, itemID int) (*Item, error) {
+	var item Item
+	err := c.get(ctx, "static", fmt.Sprintf("/data/wow/item/%d", itemID), &item)
+	return &item, err
 }
