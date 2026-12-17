@@ -1,19 +1,11 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 	"strconv"
 
 	"github.com/julienschmidt/httprouter"
 )
-
-func writeJSON(w http.ResponseWriter, status int, data any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(data)
-}
-
 
 func (app *application) listRulesetsHandler(w http.ResponseWriter, r *http.Request) {
 	rulesets, err := app.blizzard.GetRulesets(r.Context())
@@ -21,10 +13,10 @@ func (app *application) listRulesetsHandler(w http.ResponseWriter, r *http.Reque
 		http.Error(w, err.Error(), http.StatusBadGateway)
 		return
 	}
-	writeJSON(w, http.StatusOK, rulesets)
+	app.writeJSON(w, http.StatusOK, rulesets, nil)
 }
 
-func (app *application) listAuctionHousesHandler( w http.ResponseWriter, r *http.Request) {
+func (app *application) listAuctionHousesHandler(w http.ResponseWriter, r *http.Request) {
 	params := httprouter.ParamsFromContext(r.Context())
 
 	rulesetID, err := strconv.Atoi(params.ByName("ruleset"))
@@ -38,7 +30,7 @@ func (app *application) listAuctionHousesHandler( w http.ResponseWriter, r *http
 		http.Error(w, err.Error(), http.StatusBadGateway)
 		return
 	}
-	writeJSON(w, http.StatusOK, houses)
+	app.writeJSON(w, http.StatusOK, houses, nil)
 }
 
 func (app *application) showAuctionHouseHandler(w http.ResponseWriter, r *http.Request) {
@@ -60,13 +52,13 @@ func (app *application) showAuctionHouseHandler(w http.ResponseWriter, r *http.R
 		http.Error(w, err.Error(), http.StatusBadGateway)
 		return
 	}
-	writeJSON(w, http.StatusOK, house)
+	app.writeJSON(w, http.StatusOK, house, nil)
 }
 
 func (app *application) showItemHandler(w http.ResponseWriter, r *http.Request) {
 	params := httprouter.ParamsFromContext(r.Context())
 	itemID, err := strconv.Atoi(params.ByName("id"))
-		if err != nil {
+	if err != nil {
 		http.Error(w, "invalid item id", http.StatusBadRequest)
 		return
 	}
@@ -76,6 +68,5 @@ func (app *application) showItemHandler(w http.ResponseWriter, r *http.Request) 
 		http.Error(w, err.Error(), http.StatusBadGateway)
 		return
 	}
-
-	writeJSON(w, http.StatusOK, item)
+	app.writeJSON(w, http.StatusOK, item, nil)
 }

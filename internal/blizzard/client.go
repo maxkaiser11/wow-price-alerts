@@ -21,6 +21,44 @@ type RulesetIndex struct {
 	} `json:"rulesets"`
 }
 
+type Auction struct {
+	ID   int64 `json:"id"`
+	Item struct {
+		ID int `json:"id"`
+	} `json:"item"`
+	Buyout   int64  `json:"buyout"` // copper; 0 if bid-only
+	Bid      int64  `json:"bid"`
+	Quantity int    `json:"quantity"`
+	TimeLeft string `json:"time_left"`
+}
+
+type AuctionHouseIndex struct {
+	Auctions []struct {
+		ID   int    `json:"id"`
+		Name string `json:"name"`
+	} `json:"auctions"`
+}
+
+type Item struct {
+	ID      int    `json:"id"`
+	Name    string `json:"name"`
+	Level   int    `json:"level"`
+	Quality struct {
+		Type string `json:"type"` // e.g. "EPIC"
+		Name string `json:"name"`
+	} `json:"quality"`
+	ItemClass struct {
+		Name string `json:"name"`
+	} `json:"item_class"`
+	SellPrice int64 `json:"sell_price"` // vendor price in copper
+}
+
+type AuctionHouse struct {
+	ID       int       `json:"id"`
+	Name     string    `json:"name"`
+	Auctions []Auction `json:"auctions"`
+}
+
 func NewClient(clientID, clientSecret, region string) *Client {
 	conf := &clientcredentials.Config{
 		ClientID:     clientID,
@@ -59,23 +97,6 @@ func (c *Client) GetRulesets(ctx context.Context) (*RulesetIndex, error) {
 	return &idx, err
 }
 
-type Auction struct {
-	ID   int64 `json:"id"`
-	Item struct {
-		ID int `json:"id"`
-	} `json:"item"`
-	Buyout   int64  `json:"buyout"` // copper; 0 if bid-only
-	Bid      int64  `json:"bid"`
-	Quantity int    `json:"quantity"`
-	TimeLeft string `json:"time_left"`
-}
-
-type AuctionHouseIndex struct {
-	Auctions []struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-	} `json:"auctions"`
-}
 
 func (c *Client) GetAuctionHouseIndex(ctx context.Context, ruelsetID int) (*AuctionHouseIndex, error) {
 	var idx AuctionHouseIndex
@@ -83,11 +104,6 @@ func (c *Client) GetAuctionHouseIndex(ctx context.Context, ruelsetID int) (*Auct
 	return &idx, err
 }
 
-type AuctionHouse struct {
-	ID       int       `json:"id"`
-	Name     string    `json:"name"`
-	Auctions []Auction `json:"auctions"`
-}
 
 func (c *Client) GetAuctionHouse(ctx context.Context, rulesetID, houseID int) (*AuctionHouse, error) {
 	var ah AuctionHouse
@@ -95,19 +111,6 @@ func (c *Client) GetAuctionHouse(ctx context.Context, rulesetID, houseID int) (*
 	return &ah, err
 }
 
-type Item struct {
-	ID      int    `json:"id"`
-	Name    string `json:"name"`
-	Level   int    `json:"level"`
-	Quality struct {
-		Type string `json:"type"` // e.g. "EPIC"
-		Name string `json:"name"`
-	} `json:"quality"`
-	ItemClass struct {
-		Name string `json:"name"`
-	} `json:"item_class"`
-	SellPrice int64 `json:"sell_price"` // vendor price in copper
-}
 
 func (c *Client) GetItem(ctx context.Context, itemID int) (*Item, error) {
 	var item Item
